@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相談ヒアリングフォーム</title>
+<style>
+  :root {
+    --color-bg: #F5F5F5;
+    --color-text: #333333;
+    --color-accent: #1F3A5F;
+    --color-border: #DDDDDD;
+    --color-caption: #767676;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: "Yu Gothic", "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 0 64px;
+  }
+
+  /* ブレイクポイントごとの左右余白（コンテンツ幅 = 画面幅 - 余白×2） */
+  @media (max-width: 1279px) and (min-width: 840px) {
+    .page { padding-left: 32px; padding-right: 32px; }
+  }
+  @media (max-width: 839px) and (min-width: 540px) {
+    .page { padding-left: 24px; padding-right: 24px; }
+  }
+  @media (max-width: 539px) {
+    .page { padding-left: 16px; padding-right: 16px; }
+  }
+
+  header.form-header {
+    margin-bottom: 32px;
+  }
+
+  h1 {
+    font-size: 20px;
+    margin: 0 0 8px;
+    color: var(--color-text);
+    font-weight: 700;
+  }
+  @media (max-width: 539px) {
+    h1 { font-size: 20px; }
+  }
+
+  header.form-header p {
+    font-size: 12px;
+    color: var(--color-caption);
+    margin: 0;
+  }
+
+  section.form-section {
+    margin-bottom: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--color-border);
+  }
+  section.form-section:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  h2 {
+    font-size: 18px;
+    margin: 0 0 4px;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  @media (max-width: 539px) {
+    h2 { font-size: 18px; }
+  }
+
+  .section-note {
+    font-size: 12px;
+    color: var(--color-caption);
+    margin: 0 0 24px;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  @media (max-width: 839px) {
+    .field-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+
+  .field-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  @media (max-width: 839px) {
+    .field-stack { gap: 24px; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--color-text);
+  }
+
+  .field-caption {
+    font-size: 12px;
+    color: var(--color-caption);
+    margin-top: 4px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="email"],
+  select {
+    height: 48px;
+    font-size: 16px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--color-text);
+    width: 100%;
+    font-family: inherit;
+  }
+
+  input[type="date"] {
+    font-size: 12px;
+  }
+
+  textarea {
+    font-size: 16px;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: #FFFFFF;
+    color: var(--color-text);
+    width: 100%;
+    min-height: 96px;
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.6;
+  }
+
+  input[type="text"]::placeholder,
+  textarea::placeholder {
+    font-size: 12px;
+    color: var(--color-caption);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .checkbox-group,
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+
+  .checkbox-group.vertical {
+    /* 縦並びはスマホ幅のみ。それ以外は通常の折り返し表示 */
+  }
+  @media (max-width: 539px) {
+    .checkbox-group.vertical {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 12px;
+    }
+  }
+
+  .checkbox-item,
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .checkbox-item input,
+  .radio-item input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .budget-detail-wrap {
+    margin-top: 12px;
+  }
+
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  .submit-area {
+    margin-top: 48px;
+  }
+
+  .complete-area {
+    display: none;
+    text-align: center;
+    padding: 64px 16px;
+  }
+
+  .complete-area h2 {
+    color: var(--color-accent);
+    font-size: 20px;
+    margin: 0 0 16px;
+  }
+
+  .complete-area p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  button.submit-btn {
+    width: 100%;
+    height: 56px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--color-accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  @media (max-width: 539px) {
+    button.submit-btn { font-size: 12px; }
+  }
+
+  @media (max-width: 500px) {
+    button.submit-btn { height: 48px; }
+    input[type="text"],
+    input[type="date"],
+    input[type="email"],
+    select {
+      height: 40px;
+    }
+  }
+
+  button.submit-btn:hover {
+    opacity: 0.9;
+  }
+
+  .submit-status {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--color-caption);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="form-header">
+    <h1>相談ヒアリングフォーム</h1>
+    <p>相談中にその場で入力してください。必須項目はありません。</p>
+  </header>
+
+  <form id="hearing-form">
+
+    <!-- 3-1 基本情報 -->
+    <section class="form-section">
+      <h2>基本情報</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label for="date">相談日</label>
+          <input type="date" id="date" name="date">
+        </div>
+        <div class="field">
+          <label for="gender">性別</label>
+          <select id="gender" name="gender">
+            <option value=""></option>
+            <option value="男性">男性</option>
+            <option value="女性">女性</option>
+            <option value="その他・回答しない">その他・回答しない</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="client_name">お名前</label>
+          <input type="text" id="client_name" name="client_name">
+        </div>
+        <div class="field">
+          <label for="company">会社名・屋号</label>
+          <input type="text" id="company" name="company">
+        </div>
+        <div class="field">
+          <label for="email">メールアドレス</label>
+          <input type="text" id="email" name="email">
+        </div>
+        <div class="field">
+          <label for="location">住んでいる場所</label>
+          <input type="text" id="location" name="location">
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-2 お客さんを知る -->
+    <section class="form-section">
+      <h2>お客さんを知る</h2>
+      <div class="field-stack">
+        <div class="field">
+          <label for="industry">業種（どんな仕事をしているのか）</label>
+          <textarea id="industry" name="industry"></textarea>
+        </div>
+        <div class="field">
+          <label for="motivation">その仕事をしている理由・想い</label>
+          <textarea id="motivation" name="motivation"></textarea>
+        </div>
+        <div class="field">
+          <label for="problem">何に悩んでいるのか（相談内容）</label>
+          <textarea id="problem" name="problem"></textarea>
+        </div>
+        <div class="field">
+          <label for="goal">目指したい状態</label>
+          <textarea id="goal" name="goal"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-3 自分の所感 -->
+    <section class="form-section">
+      <h2>自分の所感</h2>
+      <p class="section-note">※お客さんには見せない、自分用のメモです</p>
+      <div class="field-stack">
+        <div class="field">
+          <label for="impression">第一印象</label>
+          <textarea id="impression" name="impression"></textarea>
+        </div>
+        <div class="field">
+          <label>一緒に働きたいと思えるか（人柄・言葉遣い）</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="want_to_work" value="そう思う">そう思う</label>
+            <label class="radio-item"><input type="radio" name="want_to_work" value="どちらとも言えない">どちらとも言えない</label>
+            <label class="radio-item"><input type="radio" name="want_to_work" value="そう思わない">そう思わない</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="want_to_work_reason">理由</label>
+          <textarea id="want_to_work_reason" name="want_to_work_reason"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-4 制作の希望 -->
+    <section class="form-section">
+      <h2>制作の希望</h2>
+      <div class="field-stack">
+        <div class="field">
+          <label>作りたいもの（複数選択可）</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" name="products" value="ホームページ">ホームページ</label>
+            <label class="checkbox-item"><input type="checkbox" name="products" value="LP（1枚）">LP（1枚）</label>
+            <label class="checkbox-item"><input type="checkbox" name="products" value="名刺">名刺</label>
+            <label class="checkbox-item"><input type="checkbox" name="products" value="ロゴ">ロゴ</label>
+            <label class="checkbox-item"><input type="checkbox" name="products" value="SNS画像">SNS画像</label>
+            <label class="checkbox-item"><input type="checkbox" name="products" value="チラシ・パンフレット">チラシ・パンフレット</label>
+            <label class="checkbox-item"><input type="checkbox" name="products" value="その他">その他</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="product_detail">作りたいものの詳細</label>
+          <textarea id="product_detail" name="product_detail" placeholder="上で選んだものの補足や「その他」の内容など"></textarea>
+        </div>
+        <div class="field">
+          <label for="favorites">好きな色・好きなもの</label>
+          <textarea id="favorites" name="favorites"></textarea>
+        </div>
+        <div class="field">
+          <label for="reference">イメージに近いデザイン・参考リンク</label>
+          <textarea id="reference" name="reference"></textarea>
+        </div>
+      </div>
+
+      <div class="field-grid" style="margin-top: 32px;">
+        <div class="field">
+          <label for="budget_select">予算感（選択）</label>
+          <select id="budget_select" name="budget_select">
+            <option value=""></option>
+            <option value="〜5万円">〜5万円</option>
+            <option value="5万〜10万円">5万〜10万円</option>
+            <option value="10万〜30万円">10万〜30万円</option>
+            <option value="30万〜50万円">30万〜50万円</option>
+            <option value="50万円以上">50万円以上</option>
+            <option value="未定">未定</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="deadline">希望納期</label>
+          <input type="date" id="deadline" name="deadline">
+        </div>
+        <div class="field full-width">
+          <label for="budget_detail">予算感（記入）</label>
+          <input type="text" id="budget_detail" name="budget_detail" placeholder="選択肢に当てはまらない場合・詳細な条件など">
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-5 次のアクション -->
+    <section class="form-section">
+      <h2>次のアクション</h2>
+      <div class="field-stack">
+        <div class="field">
+          <label>次のアクション（複数選択可）</label>
+          <div class="checkbox-group vertical">
+            <label class="checkbox-item"><input type="checkbox" name="next_action" value="見積もりを送る">見積もりを送る</label>
+            <label class="checkbox-item"><input type="checkbox" name="next_action" value="提案書を送る">提案書を送る</label>
+            <label class="checkbox-item"><input type="checkbox" name="next_action" value="再度打ち合わせをする">再度打ち合わせをする</label>
+            <label class="checkbox-item"><input type="checkbox" name="next_action" value="資料を送る">資料を送る</label>
+            <label class="checkbox-item"><input type="checkbox" name="next_action" value="契約書を送る">契約書を送る</label>
+            <label class="checkbox-item"><input type="checkbox" name="next_action" value="先方からの連絡を待つ">先方からの連絡を待つ</label>
+            <label class="checkbox-item"><input type="checkbox" name="next_action" value="今回は見送り">今回は見送り</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="next_action_date">次のアクションの期日</label>
+          <input type="date" id="next_action_date" name="next_action_date" style="max-width: 320px;">
+        </div>
+        <div class="field">
+          <label for="next_action_detail">次のアクションの詳細</label>
+          <textarea id="next_action_detail" name="next_action_detail"></textarea>
+        </div>
+        <div class="field">
+          <label for="notes">備考・メモ</label>
+          <textarea id="notes" name="notes"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <div class="submit-area">
+      <button type="button" class="submit-btn" id="submit-btn">送信する</button>
+      <p class="submit-status" id="submit-status"></p>
+    </div>
+
+  </form>
+
+  <div class="complete-area" id="complete-area">
+    <h2>送信完了しました</h2>
+    <p>メールとGoogleスプレッドシートをご確認のうえ、<br>お客さんに今回の打ち合わせの資料を送ってください。</p>
+  </div>
+
+</div>
+
+<script>
+  // GASのウェブアプリURL（デプロイ後に取得したURL）
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzFQAN2MRWZkcBV6X7Tcc8ZzdEKCuwMhorgifLuzf9Nuo07rSccPyl9t1u8Am2hXIc/exec';
+
+  var form = document.getElementById('hearing-form');
+  var submitBtn = document.getElementById('submit-btn');
+  var statusEl = document.getElementById('submit-status');
+  var completeArea = document.getElementById('complete-area');
+
+  // チェックボックスの選択値を配列で取得する
+  function getCheckedValues(name) {
+    var checked = form.querySelectorAll('input[name="' + name + '"]:checked');
+    var values = [];
+    checked.forEach(function (el) {
+      values.push(el.value);
+    });
+    return values;
+  }
+
+  // ラジオボタンの選択値を取得する
+  function getRadioValue(name) {
+    var checked = form.querySelector('input[name="' + name + '"]:checked');
+    return checked ? checked.value : '';
+  }
+
+  function collectFormData() {
+    return {
+      date: form.date.value,
+      client_name: form.client_name.value,
+      company: form.company.value,
+      email: form.email.value,
+      gender: form.gender.value,
+      location: form.location.value,
+      industry: form.industry.value,
+      motivation: form.motivation.value,
+      problem: form.problem.value,
+      goal: form.goal.value,
+      impression: form.impression.value,
+      want_to_work: getRadioValue('want_to_work'),
+      want_to_work_reason: form.want_to_work_reason.value,
+      products: getCheckedValues('products'),
+      product_detail: form.product_detail.value,
+      favorites: form.favorites.value,
+      reference: form.reference.value,
+      budget_select: form.budget_select.value,
+      budget_detail: form.budget_detail.value,
+      deadline: form.deadline.value,
+      next_action: getCheckedValues('next_action'),
+      next_action_date: form.next_action_date.value,
+      next_action_detail: form.next_action_detail.value,
+      notes: form.notes.value
+    };
+  }
+
+  submitBtn.addEventListener('click', function () {
+    var data = collectFormData();
+
+    submitBtn.disabled = true;
+    statusEl.textContent = '送信中です…';
+
+    // GASのウェブアプリはCORSのpreflightを避けるため text/plain で送信し、
+    // GAS側で JSON.parse(e.postData.contents) として受け取る
+    fetch(GAS_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify(data)
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (result) {
+        if (result.result === 'success') {
+          form.reset();
+          form.style.display = 'none';
+          completeArea.style.display = 'block';
+        } else {
+          statusEl.textContent = '送信に失敗しました。もう一度お試しください。';
+        }
+      })
+      .catch(function () {
+        statusEl.textContent = '送信に失敗しました。通信環境をご確認のうえ、もう一度お試しください。';
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+      });
+  });
+</script>
+
+</body>
+</html>
