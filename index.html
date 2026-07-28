@@ -303,9 +303,9 @@
 </head>
 <body>
 
-<!-- バナー画像：GAS経由でGoogleドライブ「生徒専用AI学習データ保存先/サイト素材/banner.png」を取得して表示 -->
+<!-- バナー画像：GitHubリポジトリ内のbanner.pngを直接参照 -->
 <div class="banner" id="banner">
-  読み込み中…
+  <img src="banner.png" alt="相談ヒアリングフォーム">
 </div>
 
 <div class="page">
@@ -507,30 +507,6 @@
   var submitBtn = document.getElementById('submit-btn');
   var statusEl = document.getElementById('submit-status');
   var completeArea = document.getElementById('complete-area');
-
-  // バナー画像をGAS経由で取得して表示する
-  function loadBanner() {
-    var bannerEl = document.getElementById('banner');
-    fetch(GAS_URL + '?img=banner')
-      .then(function (response) {
-        return response.json();
-      })
-      .then(function (result) {
-        if (result.image) {
-          var img = document.createElement('img');
-          img.src = 'data:' + result.mimeType + ';base64,' + result.image;
-          img.alt = '相談ヒアリングフォーム';
-          bannerEl.innerHTML = '';
-          bannerEl.appendChild(img);
-        } else {
-          bannerEl.textContent = '画像を読み込めませんでした';
-        }
-      })
-      .catch(function () {
-        bannerEl.textContent = '画像を読み込めませんでした';
-      });
-  }
-  loadBanner();
 
   // チェックボックスの選択値を配列で取得する
   function getCheckedValues(name) {
